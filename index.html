@@ -600,7 +600,15 @@
       grid-template-columns: repeat(2, 1fr);
     }
 
+    .segmented.cols-4 {
+      grid-template-columns: repeat(4, auto);
+    }
+
     .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       border: 0;
       background: transparent;
       color: var(--text-secondary);
@@ -1045,9 +1053,9 @@
           <div class="control-section">
             <h2 class="section-title">Herramienta de interacción</h2>
             <div class="segmented" role="group" aria-label="Modo de herramienta sobre el lienzo">
-              <button type="button" class="seg-btn active" data-tool="seed" id="toolSeed" title="Haz clic sobre la cara frontal del logo para elegir su cluster semilla">Semilla</button>
-              <button type="button" class="seg-btn" data-tool="include" id="toolInclude" title="Pinta trazos para forzar inclusión en la cara frontal">Incluir (+)</button>
-              <button type="button" class="seg-btn" data-tool="exclude" id="toolExclude" title="Pinta trazos para excluir sombras o caras laterales">Excluir (-)</button>
+              <button type="button" class="seg-btn active" data-tool="seed" id="toolSeed" title="Haz clic sobre el fondo (con Invertir activo) o sobre la cara frontal para elegir el cluster semilla">Semilla</button>
+              <button type="button" class="seg-btn" data-tool="include" id="toolInclude" title="Pinta trazos para añadir área a la selección frontal">Incluir (+)</button>
+              <button type="button" class="seg-btn" data-tool="exclude" id="toolExclude" title="Pinta trazos para quitar fondo, sombras o caras laterales de la selección">Excluir (-)</button>
             </div>
 
             <div class="field">
@@ -1109,7 +1117,7 @@
             <label class="switch-row" title="Invierte la máscara seleccionada para usar el interior del logo en lugar de su alrededor">
               <span>Invertir área (interior ↔ fondo)</span>
               <span class="switch-control">
-                <input type="checkbox" id="chkInvertStep2" />
+                <input type="checkbox" id="chkInvertStep2" checked />
                 <span class="switch-track"></span>
               </span>
             </label>
@@ -1126,7 +1134,7 @@
               <button type="button" class="seg-btn" data-view="mask" id="viewMask">Solo máscara</button>
             </div>
             <div class="toolbar-info tabular" id="step2Meta">
-              <span>Haz clic sobre la cara frontal para seleccionar el cluster semilla</span>
+              <span>Haz clic sobre el fondo o la cara frontal para seleccionar el cluster semilla</span>
             </div>
             <div class="svg-editor-group">
               <button type="button" class="btn btn-sm" id="btnStep2ZoomOut" title="Alejar foto (Shift + rueda)">−</button>
@@ -1167,7 +1175,7 @@
             <label class="switch-row" title="Invierte el área seleccionada para vectorizar y extruir el interior del logo en lugar de su alrededor">
               <span>Invertir área (interior ↔ fondo)</span>
               <span class="switch-control">
-                <input type="checkbox" id="chkInvertStep3" />
+                <input type="checkbox" id="chkInvertStep3" checked />
                 <span class="switch-track"></span>
               </span>
             </label>
@@ -1249,10 +1257,14 @@
         <div>
           <div class="svg-editor-bar" id="svgEditorBar">
             <div class="svg-editor-group">
-              <div class="segmented" role="group" aria-label="Herramienta de edición SVG">
+              <div class="segmented cols-4" role="group" aria-label="Herramienta de edición SVG">
                 <button type="button" class="seg-btn active" data-svgtool="select" id="svgToolSelect" title="Arrastra fondo para seleccionar varios nodos, doble clic en borde añade nodo y doble clic en nodo lo elimina">Editar nodos</button>
                 <button type="button" class="seg-btn" data-svgtool="addNode" id="svgToolAddNode" title="Haz clic sobre cualquier borde para insertar un nodo nuevo y aplicar ángulos">+ Nodo / Ángulo</button>
                 <button type="button" class="seg-btn" data-svgtool="splitCut" id="svgToolSplitCut" title="Traza una línea separatoria cruzando letras pegadas para dividirlas en piezas independientes">Separar letras</button>
+                <button type="button" class="seg-btn" data-svgtool="bezierCut" id="svgToolBezierCut" title="Lápiz de corte: traza cortes en L, rectos o curvos Bézier uniendo puntos del contorno para separar letras">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  <span>Lápiz</span>
+                </button>
               </div>
             </div>
 
@@ -1277,6 +1289,17 @@
               <button type="button" class="btn btn-sm tabular" id="valSvgZoom" style="min-width: 56px; text-align: center;" title="Clic para restablecer zoom al 100% · También puedes usar Shift + rueda">100%</button>
               <button type="button" class="btn btn-sm" id="btnSvgZoomIn" title="Acercar visores para ajuste fino (Shift + rueda)">+</button>
               <span class="meta-line" style="font-size: 11px;">Shift + rueda</span>
+            </div>
+          </div>
+
+          <div class="svg-editor-bar" id="bezierCutBar" style="display: none; padding: 8px 12px;">
+            <div class="toolbar-info" id="bezierCutHint" style="color: var(--text-secondary);">
+              Clic en contorno + clic interior para corte en L (o arrastra en L/curva). Mantén Shift para 90°.
+            </div>
+            <div class="svg-editor-group">
+              <button type="button" class="btn btn-sm" id="btnAddBezierCorner" disabled title="Inserta un vértice de esquina en el corte actual para doblarlo en forma de L">+ Esquina L</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnApplyBezierCut" disabled title="Cierra las superficies resultantes y separa los clusters/letras (Enter o doble clic)">Separar superficies (Enter)</button>
+              <button type="button" class="btn btn-sm" id="btnCancelBezierCut" disabled title="Descarta el trazo de corte actual (Esc)">Cancelar</button>
             </div>
           </div>
 
@@ -1325,7 +1348,7 @@
             <label class="switch-row" title="Invierte la máscara para extruir el interior del logo en lugar del área alrededor">
               <span>Invertir área (interior ↔ fondo)</span>
               <span class="switch-control">
-                <input type="checkbox" id="chkInvertStep4" />
+                <input type="checkbox" id="chkInvertStep4" checked />
                 <span class="switch-track"></span>
               </span>
             </label>
@@ -1477,7 +1500,7 @@
         closeSize: 2,
         fillHolesArea: 40,
         minComponentArea: 120,
-        invertMask: false,
+        invertMask: true,
 
         // Resultados de Etapa 3 (Vista frontal 2D directa)
         step3NeedsRecompute: true,
@@ -1513,7 +1536,7 @@
 
         // Editor visual SVG (Etapa 3)
         svgEditor: {
-          tool: 'select',        // 'select' | 'addNode' | 'splitCut'
+          tool: 'select',        // 'select' | 'addNode' | 'splitCut' | 'bezierCut'
           zoom: 1,
           previewZoom: 1,
           linkedViews: true,
@@ -1522,11 +1545,14 @@
           selectedNodes: [],     // [{ compIdx, ringIdx, segIdx }]
           selectionBox: null,    // { a: {x,y}, b: {x,y} }
           hoverTarget: null,     // { kind, compIdx, ringIdx, segIdx, t?, pt? }
-          dragMode: null,        // null | 'node' | 'h1' | 'h2' | 'cut' | 'marquee'
+          dragMode: null,        // null | 'node' | 'h1' | 'h2' | 'cut' | 'marquee' | 'bezierDraw' | 'bezierVertex' | 'bezierHandle' | 'bezierBody'
           dragStartPt: null,     // { x, y }
           lastDragPt: null,      // { x, y }
           dragHasMoved: false,
           cutLine: null,         // { a: {x,y}, b: {x,y} }
+          bezierCut: null,       // { segs, startPt, ready, waitingNext, strokePts, previewEnd, activeSegIdx, dragSegIdx, dragNodeIdx, dragHandle }
+          bezierSnap: null,      // { compIdx, ringIdx, segIdx, t, pt, dist }
+          bezierBodyT: 0.5,
           history: []            // Snapshots para Deshacer
         },
 
@@ -1625,6 +1651,11 @@
         rectSizeMeta: document.getElementById('rectSizeMeta'),
         canvasRectOverlay: document.getElementById('canvasRectOverlay'),
         svgToolBtns: document.querySelectorAll('[data-svgtool]'),
+        bezierCutBar: document.getElementById('bezierCutBar'),
+        bezierCutHint: document.getElementById('bezierCutHint'),
+        btnAddBezierCorner: document.getElementById('btnAddBezierCorner'),
+        btnApplyBezierCut: document.getElementById('btnApplyBezierCut'),
+        btnCancelBezierCut: document.getElementById('btnCancelBezierCut'),
         btnMakeLine: document.getElementById('btnMakeLine'),
         btnMakeCurve: document.getElementById('btnMakeCurve'),
         btnAlignHV: document.getElementById('btnAlignHV'),
@@ -1779,10 +1810,10 @@
         state.brushHistory = [];
         state.grabCutResultMask = null;
         state.finalMask = null;
-        state.invertMask = false;
-        dom.chkInvertStep2.checked = false;
-        dom.chkInvertStep3.checked = false;
-        dom.chkInvertStep4.checked = false;
+        state.invertMask = true;
+        dom.chkInvertStep2.checked = true;
+        dom.chkInvertStep3.checked = true;
+        dom.chkInvertStep4.checked = true;
         state.rot2D = 0;
         state.step3NeedsRecompute = true;
         dom.slRot2D.value = '0';
@@ -1808,6 +1839,8 @@
         state.svgEditor.lastDragPt = null;
         state.svgEditor.dragHasMoved = false;
         state.svgEditor.cutLine = null;
+        state.svgEditor.bezierCut = null;
+        state.svgEditor.bezierSnap = null;
         state.svgEditor.history = [];
         state.svgEditor.zoom = 1;
         state.svgEditor.previewZoom = 1;
@@ -1986,10 +2019,10 @@
         state.brushHistory = [];
         state.grabCutResultMask = null;
         state.finalMask = new Uint8Array(w * h);
-        state.invertMask = false;
-        dom.chkInvertStep2.checked = false;
-        dom.chkInvertStep3.checked = false;
-        dom.chkInvertStep4.checked = false;
+        state.invertMask = true;
+        dom.chkInvertStep2.checked = true;
+        dom.chkInvertStep3.checked = true;
+        dom.chkInvertStep4.checked = true;
 
         state.step2Zoom = 1;
         dom.valStep2Zoom.textContent = '100%';
@@ -2308,6 +2341,8 @@
         }
 
         applyMorphologicalCleanup();
+        updateFillColorFromMask();
+        updateStep2Meta();
         if (!skipGrabCut && hasBrushStrokes()) {
           runGrabCutRefinement();
         }
@@ -2345,7 +2380,9 @@
               } else if (b === 2) {
                 val = cv.GC_BGD;
               } else {
-                val = (state.clusterLabels[p] === state.selectedCluster) ? cv.GC_PR_FGD : cv.GC_PR_BGD;
+                const isCluster = state.clusterLabels[p] === state.selectedCluster;
+                const isFg = state.invertMask ? !isCluster : isCluster;
+                val = isFg ? cv.GC_PR_FGD : cv.GC_PR_BGD;
               }
               initMask[p] = val;
               if (val === cv.GC_FGD || val === cv.GC_PR_FGD) {
@@ -2449,6 +2486,8 @@
 
             state.grabCutResultMask = outBinary;
             applyMorphologicalCleanup();
+            updateFillColorFromMask();
+            updateStep2Meta();
           } finally {
             if (fullRGBA) fullRGBA.delete();
             if (fullRGB) fullRGB.delete();
@@ -2482,18 +2521,15 @@
           for (let i = 0; i < total; i++) {
             if (state.brushMask[i] === 1) baseMask[i] = 255;
             else if (state.brushMask[i] === 2) baseMask[i] = 0;
-            else baseMask[i] = state.clusterLabels[i] === state.selectedCluster ? 255 : 0;
+            else {
+              const inCluster = state.clusterLabels[i] === state.selectedCluster;
+              baseMask[i] = (state.invertMask ? !inCluster : inCluster) ? 255 : 0;
+            }
           }
         } else {
           // Solo trazos incluir si aún no hay cluster
           for (let i = 0; i < total; i++) {
             baseMask[i] = state.brushMask[i] === 1 ? 255 : 0;
-          }
-        }
-
-        if (state.invertMask) {
-          for (let i = 0; i < total; i++) {
-            baseMask[i] = 255 - baseMask[i];
           }
         }
 
@@ -2601,7 +2637,13 @@
       }
 
       function setInvertMask(inverted) {
-        state.invertMask = Boolean(inverted);
+        const next = Boolean(inverted);
+        if (next !== state.invertMask && state.grabCutResultMask) {
+          for (let i = 0; i < state.grabCutResultMask.length; i++) {
+            state.grabCutResultMask[i] = 255 - state.grabCutResultMask[i];
+          }
+        }
+        state.invertMask = next;
         dom.chkInvertStep2.checked = state.invertMask;
         dom.chkInvertStep3.checked = state.invertMask;
         dom.chkInvertStep4.checked = state.invertMask;
@@ -2890,6 +2932,33 @@
           } else if (state.currentStep === 3) {
             e.preventDefault();
             undoSvgEdit();
+          }
+        } else if (state.currentStep === 3 && state.svgEditor.tool === 'bezierCut' && state.svgEditor.bezierCut) {
+          const bc = state.svgEditor.bezierCut;
+          if (e.key === 'Enter') {
+            if (bc.waitingNext && bc.segs && bc.segs.length >= 1) {
+              e.preventDefault();
+              bc.ready = true;
+              bc.waitingNext = false;
+              bc.previewEnd = null;
+              state.svgEditor.bezierSnap = null;
+              applyActiveBezierCut();
+            } else if (bc.ready) {
+              e.preventDefault();
+              applyActiveBezierCut();
+            }
+          } else if (e.key === 'Backspace' && bc.waitingNext) {
+            e.preventDefault();
+            if (bc.segs && bc.segs.length > 0) {
+              bc.segs.pop();
+              updateSvgEditorToolbarState();
+              renderStep3Canvases();
+            } else {
+              cancelActiveBezierCut();
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            cancelActiveBezierCut();
           }
         } else if (state.currentStep === 3 && (e.key === 'Delete' || e.key === 'Backspace')) {
           if (state.svgEditor.sel || state.svgEditor.selectedNodes.length > 0) {
@@ -3345,6 +3414,8 @@
           state.svgEditor.sel = null;
           state.svgEditor.hoverTarget = null;
           state.svgEditor.cutLine = null;
+          state.svgEditor.bezierCut = null;
+          state.svgEditor.bezierSnap = null;
           state.svgEditor.history = [];
           state.stats = {
             paths: state.compoundPath ? 1 : validComponents.length,
@@ -4591,8 +4662,77 @@
         span.innerHTML = `<span class="swatch-dot" style="background:${fill}"></span>${state.stats.paths} path(s) · ${state.stats.curves} curvas Bézier · ${state.stats.lines} rectas · ${state.stats.corners} esquinas vivas · ${checkLabel}`;
         dom.svgMetrics.appendChild(span);
 
-        dom.svgPreviewContainer.innerHTML = state.svgString;
+        const prevRightX = dom.svgPreviewContainer.scrollLeft;
+        const prevRightY = dom.svgPreviewContainer.scrollTop;
+        const prevLeftX = dom.leftPaneStage.scrollLeft;
+        const prevLeftY = dom.leftPaneStage.scrollTop;
+        const prevSync = isSyncingStep3Scroll;
+        isSyncingStep3Scroll = true;
+
+        const existingSvg = (
+          dom.svgPreviewContainer.children.length === 1 &&
+          dom.svgPreviewContainer.firstElementChild &&
+          dom.svgPreviewContainer.firstElementChild.tagName.toLowerCase() === 'svg'
+        ) ? dom.svgPreviewContainer.firstElementChild : null;
+
+        if (existingSvg) {
+          existingSvg.setAttribute('viewBox', `0 0 ${vb.w} ${vb.h}`);
+          existingSvg.setAttribute('width', String(vb.w));
+          existingSvg.setAttribute('height', String(vb.h));
+          const svgNs = 'http://www.w3.org/2000/svg';
+          const nextNodes = [];
+          if (state.compoundPath) {
+            const p = document.createElementNS(svgNs, 'path');
+            p.setAttribute('id', 'logo-compound');
+            p.setAttribute('d', pathEntries.map((e) => e.d).join(' '));
+            p.setAttribute('fill', fill);
+            p.setAttribute('fill-rule', 'evenodd');
+            nextNodes.push(p);
+          } else {
+            for (const e of pathEntries) {
+              const p = document.createElementNS(svgNs, 'path');
+              p.setAttribute('id', e.id);
+              p.setAttribute('d', e.d);
+              p.setAttribute('fill', fill);
+              p.setAttribute('fill-rule', 'evenodd');
+              nextNodes.push(p);
+            }
+          }
+          existingSvg.replaceChildren(...nextNodes);
+        } else {
+          dom.svgPreviewContainer.innerHTML = state.svgString;
+        }
         applySvgPreviewZoom();
+
+        const isZoomedRight = (state.svgEditor.linkedViews ? (state.svgEditor.zoom || 1) : (state.svgEditor.previewZoom || 1)) > 1.02;
+        const isZoomedLeft = (state.svgEditor.zoom || 1) > 1.02;
+        if (isZoomedRight) {
+          dom.svgPreviewContainer.scrollLeft = prevRightX;
+          dom.svgPreviewContainer.scrollTop = prevRightY;
+        }
+        if (isZoomedLeft) {
+          dom.leftPaneStage.scrollLeft = prevLeftX;
+          dom.leftPaneStage.scrollTop = prevLeftY;
+        }
+        requestAnimationFrame(() => {
+          if (isZoomedRight) {
+            if (prevRightX > 0 && Math.abs(dom.svgPreviewContainer.scrollLeft - prevRightX) > 1) {
+              dom.svgPreviewContainer.scrollLeft = prevRightX;
+            }
+            if (prevRightY > 0 && Math.abs(dom.svgPreviewContainer.scrollTop - prevRightY) > 1) {
+              dom.svgPreviewContainer.scrollTop = prevRightY;
+            }
+          }
+          if (isZoomedLeft) {
+            if (prevLeftX > 0 && Math.abs(dom.leftPaneStage.scrollLeft - prevLeftX) > 1) {
+              dom.leftPaneStage.scrollLeft = prevLeftX;
+            }
+            if (prevLeftY > 0 && Math.abs(dom.leftPaneStage.scrollTop - prevLeftY) > 1) {
+              dom.leftPaneStage.scrollTop = prevLeftY;
+            }
+          }
+          isSyncingStep3Scroll = prevSync;
+        });
 
         const hasSvg = Boolean(state.svgString) && state.vectorComponents.length > 0;
         dom.btnDownloadMask.disabled = !hasSvg;
@@ -4678,6 +4818,8 @@
         state.svgEditor.selectionBox = null;
         state.svgEditor.hoverTarget = null;
         state.svgEditor.cutLine = null;
+        state.svgEditor.bezierCut = null;
+        state.svgEditor.bezierSnap = null;
         refreshManualSvgMetrics(false);
         buildSvgOutput();
         renderStep3Canvases();
@@ -4740,6 +4882,25 @@
         dom.svgToolBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.svgtool === state.svgEditor.tool);
         });
+        if (dom.bezierCutBar) {
+          const isBezier = state.svgEditor.tool === 'bezierCut';
+          dom.bezierCutBar.style.display = isBezier ? 'flex' : 'none';
+          if (isBezier) {
+            const bc = state.svgEditor.bezierCut;
+            const hasDraft = Boolean(bc);
+            const isReady = Boolean(bc && bc.ready && bc.segs && bc.segs.length > 0);
+            if (dom.btnAddBezierCorner) dom.btnAddBezierCorner.disabled = !isReady;
+            dom.btnApplyBezierCut.disabled = !isReady;
+            dom.btnCancelBezierCut.disabled = !hasDraft;
+            if (isReady) {
+              dom.bezierCutHint.textContent = 'Arrastra los vértices, esquinas L o asas P1/P2 (Shift = 90°) y pulsa «Separar superficies (Enter)» o doble clic.';
+            } else if (bc && bc.waitingNext) {
+              dom.bezierCutHint.textContent = 'Clic interior para añadir esquina en L, o clic en el contorno para cerrar · Shift = 90° · Retroceso deshace esquina.';
+            } else {
+              dom.bezierCutHint.textContent = 'Clic en contorno + clic(s) interiores para corte en L (o arrastra en L/curva). Mantén Shift para 90°.';
+            }
+          }
+        }
       }
 
       function setRingNodePos(ring, nodeSegIdx, nx, ny, moveHandles) {
@@ -5566,6 +5727,830 @@
         return { splitCount, oddError };
       }
 
+      // -----------------------------------------------------------------------
+      // Lápiz Bézier: snap al contorno, ajuste de trazo libre y corte por superficies cerradas
+      // -----------------------------------------------------------------------
+      function snapToContour(pt, maxDistScreenPx = 15) {
+        if (!state.vectorComponents.length) return null;
+        const canvas = dom.canvasRectOverlay;
+        const rect = canvas.getBoundingClientRect();
+        const displayScale = rect.width / Math.max(1, state.rectWidth);
+        const tol = maxDistScreenPx / Math.max(0.35, displayScale);
+
+        let best = null;
+        let bestDist = tol;
+
+        state.vectorComponents.forEach((comp, cIdx) => {
+          comp.rings.forEach((ring, rIdx) => {
+            const segCount = ring.cmds.length - 2;
+            let p0 = ring.cmds[0];
+            for (let sIdx = 1; sIdx <= segCount; sIdx++) {
+              const cmd = ring.cmds[sIdx];
+              const res = closestPointOnSegment(cmd, p0, pt);
+              if (res.dist < bestDist) {
+                bestDist = res.dist;
+                best = { compIdx: cIdx, ringIdx: rIdx, segIdx: sIdx, t: res.t, pt: res.pt, dist: res.dist };
+              }
+              const dEnd = Math.hypot(pt.x - cmd.x, pt.y - cmd.y);
+              if (dEnd < bestDist) {
+                bestDist = dEnd;
+                best = { compIdx: cIdx, ringIdx: rIdx, segIdx: sIdx, t: 0.999, pt: { x: cmd.x, y: cmd.y }, dist: dEnd };
+              }
+              p0 = cmd;
+            }
+          });
+        });
+        return best;
+      }
+
+      function fitSingleCubicToStroke(strokePts, p0, p3) {
+        const chordLen = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+        const defaultBez = {
+          p0: { x: p0.x, y: p0.y },
+          p1: { x: p0.x + (p3.x - p0.x) / 3, y: p0.y + (p3.y - p0.y) / 3 },
+          p2: { x: p0.x + (p3.x - p0.x) * (2 / 3), y: p0.y + (p3.y - p0.y) * (2 / 3) },
+          p3: { x: p3.x, y: p3.y }
+        };
+        if (!strokePts || strokePts.length < 3 || chordLen < 2) return defaultBez;
+
+        const pts = [{ x: p0.x, y: p0.y }];
+        for (let i = 1; i < strokePts.length - 1; i++) {
+          const prev = pts[pts.length - 1];
+          if (Math.hypot(strokePts[i].x - prev.x, strokePts[i].y - prev.y) >= 1.5) {
+            pts.push({ x: strokePts[i].x, y: strokePts[i].y });
+          }
+        }
+        pts.push({ x: p3.x, y: p3.y });
+        if (pts.length < 3) return defaultBez;
+
+        // Comprobar desviación máxima respecto a la cuerda recta
+        let maxDev = 0;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const d = pointToSegDist2D(pts[i], p0, p3);
+          if (d > maxDev) maxDev = d;
+        }
+        if (maxDev < 2.2) return defaultBez;
+
+        const span = Math.max(1, Math.min(pts.length - 1, Math.ceil(pts.length * 0.22)));
+        const tHat1 = normalizeVec(pts[span].x - pts[0].x, pts[span].y - pts[0].y);
+        const tHat2 = normalizeVec(pts[pts.length - 1 - span].x - pts[pts.length - 1].x, pts[pts.length - 1 - span].y - pts[pts.length - 1].y);
+
+        let u = chordLengthParameterize(pts, 0, pts.length - 1);
+        let Q = generateBezier(pts, 0, pts.length - 1, u, tHat1, tHat2);
+        for (let it = 0; it < 3; it++) {
+          u = reparameterize(pts, 0, pts.length - 1, u, Q);
+          Q = generateBezier(pts, 0, pts.length - 1, u, tHat1, tHat2);
+        }
+
+        const p1 = Q[1];
+        const p2 = Q[2];
+        if (!Number.isFinite(p1.x) || !Number.isFinite(p1.y) || !Number.isFinite(p2.x) || !Number.isFinite(p2.y)) {
+          return defaultBez;
+        }
+        return {
+          p0: { x: p0.x, y: p0.y },
+          p1: { x: p1.x, y: p1.y },
+          p2: { x: p2.x, y: p2.y },
+          p3: { x: p3.x, y: p3.y }
+        };
+      }
+
+      function snapOrthoToAnchor(anchor, pt) {
+        if (!anchor) return { x: pt.x, y: pt.y };
+        const dx = pt.x - anchor.x;
+        const dy = pt.y - anchor.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1e-3) return { x: pt.x, y: pt.y };
+        const step = Math.PI / 4;
+        const snappedAng = Math.round(Math.atan2(dy, dx) / step) * step;
+        return {
+          x: clamp(anchor.x + Math.cos(snappedAng) * len, 0, state.rectWidth),
+          y: clamp(anchor.y + Math.sin(snappedAng) * len, 0, state.rectHeight)
+        };
+      }
+
+      function getCutPathLastPoint(bc) {
+        if (!bc) return null;
+        if (bc.segs && bc.segs.length > 0) return bc.segs[bc.segs.length - 1].p3;
+        return bc.startPt || null;
+      }
+
+      function getCutPathVertices(bc) {
+        if (!bc || !bc.segs || !bc.segs.length) return [];
+        const verts = [bc.segs[0].p0];
+        for (const s of bc.segs) verts.push(s.p3);
+        return verts;
+      }
+
+      function fitStrokeToCutSegments(strokePts, p0, pEnd, displayScale = 1) {
+        const chordLen = Math.hypot(pEnd.x - p0.x, pEnd.y - p0.y);
+        if (!strokePts || strokePts.length < 3 || chordLen < 2) {
+          return [{ type: 'L', p0: { x: p0.x, y: p0.y }, p3: { x: pEnd.x, y: pEnd.y } }];
+        }
+
+        const pts = [{ x: p0.x, y: p0.y }];
+        for (let i = 1; i < strokePts.length - 1; i++) {
+          const prev = pts[pts.length - 1];
+          if (Math.hypot(strokePts[i].x - prev.x, strokePts[i].y - prev.y) >= 1.5) {
+            pts.push({ x: strokePts[i].x, y: strokePts[i].y });
+          }
+        }
+        pts.push({ x: pEnd.x, y: pEnd.y });
+        if (pts.length < 3) {
+          return [{ type: 'L', p0: { x: p0.x, y: p0.y }, p3: { x: pEnd.x, y: pEnd.y } }];
+        }
+
+        // Simplificación DP abierta para detectar esquinas vivas (cortes en L / Z / U)
+        const dpEps = Math.max(1.4, 5.5 / Math.max(0.35, displayScale));
+        const keep = new Set([0, pts.length - 1]);
+        const dpStack = [[0, pts.length - 1]];
+        while (dpStack.length > 0) {
+          const [iStart, iEnd] = dpStack.pop();
+          if (iEnd <= iStart + 1) continue;
+          let maxD = -1, bestI = -1;
+          const a = pts[iStart], b = pts[iEnd];
+          for (let i = iStart + 1; i < iEnd; i++) {
+            const d = pointToSegDist2D(pts[i], a, b);
+            if (d > maxD) { maxD = d; bestI = i; }
+          }
+          if (maxD > dpEps && bestI > iStart && bestI < iEnd) {
+            keep.add(bestI);
+            dpStack.push([iStart, bestI], [bestI, iEnd]);
+          }
+        }
+        const simpIdx = Array.from(keep).sort((a, b) => a - b);
+        const cornerCos = Math.cos((38 * Math.PI) / 180);
+        const splitIndices = [0];
+        for (let k = 1; k < simpIdx.length - 1; k++) {
+          const a = pts[simpIdx[k - 1]];
+          const b = pts[simpIdx[k]];
+          const c = pts[simpIdx[k + 1]];
+          const l1 = Math.hypot(b.x - a.x, b.y - a.y);
+          const l2 = Math.hypot(c.x - b.x, c.y - b.y);
+          if (l1 >= 3 && l2 >= 3) {
+            const u1 = normalizeVec(b.x - a.x, b.y - a.y);
+            const u2 = normalizeVec(c.x - b.x, c.y - b.y);
+            if ((u1.x * u2.x + u1.y * u2.y) < cornerCos) {
+              splitIndices.push(simpIdx[k]);
+            }
+          }
+        }
+        splitIndices.push(pts.length - 1);
+
+        const straightTol = Math.max(1.8, 3.2 / Math.max(0.35, displayScale));
+        const segs = [];
+        for (let s = 0; s < splitIndices.length - 1; s++) {
+          const sub = pts.slice(splitIndices[s], splitIndices[s + 1] + 1);
+          const sa = sub[0];
+          const sb = sub[sub.length - 1];
+          if (Math.hypot(sb.x - sa.x, sb.y - sa.y) < 1.0 && splitIndices.length > 2) continue;
+          let maxDev = 0;
+          for (let i = 1; i < sub.length - 1; i++) {
+            const d = pointToSegDist2D(sub[i], sa, sb);
+            if (d > maxDev) maxDev = d;
+          }
+          if (maxDev < straightTol || sub.length < 3) {
+            segs.push({ type: 'L', p0: { x: sa.x, y: sa.y }, p3: { x: sb.x, y: sb.y } });
+          } else {
+            const bez = fitSingleCubicToStroke(sub, sa, sb);
+            segs.push({ type: 'C', p0: bez.p0, p1: bez.p1, p2: bez.p2, p3: bez.p3 });
+          }
+        }
+        if (segs.length === 0) {
+          segs.push({ type: 'L', p0: { x: p0.x, y: p0.y }, p3: { x: pEnd.x, y: pEnd.y } });
+        }
+        for (let i = 0; i < segs.length - 1; i++) {
+          segs[i + 1].p0 = { x: segs[i].p3.x, y: segs[i].p3.y };
+        }
+        return segs;
+      }
+
+      function addBezierCutCorner() {
+        const bc = state.svgEditor.bezierCut;
+        if (!bc || !bc.ready || !bc.segs || !bc.segs.length) return;
+        let idx = clamp(bc.activeSegIdx || 0, 0, bc.segs.length - 1);
+        if (bc.segs.length > 1 && (bc.activeSegIdx === undefined || bc.activeSegIdx === null)) {
+          let bestLen = -1;
+          bc.segs.forEach((s, i) => {
+            const l = Math.hypot(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+            if (l > bestLen) { bestLen = l; idx = i; }
+          });
+        }
+        const seg = bc.segs[idx];
+        let leftSeg, rightSeg;
+        if (seg.type === 'L') {
+          const mid = { x: (seg.p0.x + seg.p3.x) * 0.5, y: (seg.p0.y + seg.p3.y) * 0.5 };
+          leftSeg = { type: 'L', p0: { ...seg.p0 }, p3: { ...mid } };
+          rightSeg = { type: 'L', p0: { ...mid }, p3: { ...seg.p3 } };
+        } else {
+          const subA = splitCubicSubsegment([seg.p0, seg.p1, seg.p2, seg.p3], 0, 0.5);
+          const subB = splitCubicSubsegment([seg.p0, seg.p1, seg.p2, seg.p3], 0.5, 1);
+          leftSeg = { type: 'C', p0: subA.p0, p1: subA.p1, p2: subA.p2, p3: subA.p3 };
+          rightSeg = { type: 'C', p0: { ...subA.p3 }, p1: subB.p1, p2: subB.p2, p3: subB.p3 };
+        }
+        bc.segs.splice(idx, 1, leftSeg, rightSeg);
+        bc.activeSegIdx = idx;
+        updateSvgEditorToolbarState();
+        renderStep3Canvases();
+      }
+
+      function splitCubicSubsegment(Q, uA, uB) {
+        const lerpPt = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        const splitRight = (C, t) => {
+          const q0 = lerpPt(C[0], C[1], t), q1 = lerpPt(C[1], C[2], t), q2 = lerpPt(C[2], C[3], t);
+          const r0 = lerpPt(q0, q1, t), r1 = lerpPt(q1, q2, t);
+          const s = lerpPt(r0, r1, t);
+          return [s, r1, q2, C[3]];
+        };
+        const splitLeft = (C, t) => {
+          const q0 = lerpPt(C[0], C[1], t), q1 = lerpPt(C[1], C[2], t), q2 = lerpPt(C[2], C[3], t);
+          const r0 = lerpPt(q0, q1, t), r1 = lerpPt(q1, q2, t);
+          const s = lerpPt(r0, r1, t);
+          return [C[0], q0, r0, s];
+        };
+        let work = Q;
+        if (uA > 1e-6) work = splitRight(work, uA);
+        const v = (uB - uA) / Math.max(1e-7, 1 - uA);
+        if (v < 1 - 1e-6) work = splitLeft(work, v);
+        return { p0: work[0], p1: work[1], p2: work[2], p3: work[3] };
+      }
+
+      function evalCutPathAtU(segs, U) {
+        if (!segs.length) return { x: 0, y: 0 };
+        const clamped = clamp(U, 0, segs.length);
+        const idx = clamped >= segs.length ? segs.length - 1 : Math.floor(clamped);
+        const u = clamped >= segs.length ? 1 : (clamped - idx);
+        return evalSegParam(segs[idx], u);
+      }
+
+      function sliceSingleCutSeg(seg, uA, uB) {
+        if (seg.type === 'L') {
+          return {
+            type: 'L',
+            p0: evalSegParam(seg, uA),
+            p3: evalSegParam(seg, uB)
+          };
+        }
+        const sub = splitCubicSubsegment([seg.p0, seg.p1, seg.p2, seg.p3], uA, uB);
+        return { type: 'C', p0: sub.p0, p1: sub.p1, p2: sub.p2, p3: sub.p3 };
+      }
+
+      function reverseCutSeg(seg) {
+        if (seg.type === 'L') {
+          return { type: 'L', p0: { ...seg.p3 }, p3: { ...seg.p0 } };
+        }
+        return { type: 'C', p0: { ...seg.p3 }, p1: { ...seg.p2 }, p2: { ...seg.p1 }, p3: { ...seg.p0 } };
+      }
+
+      function extractCutPathSubchain(segs, uStart, uEnd) {
+        const uA = clamp(uStart, 0, segs.length);
+        const uB = clamp(uEnd, 0, segs.length);
+        if (uB - uA <= 1e-6) return [];
+        const iA = Math.min(segs.length - 1, Math.floor(uA + 1e-7));
+        const fA = clamp(uA - iA, 0, 1);
+        const iB = Math.min(segs.length - 1, Math.floor(uB - 1e-7));
+        const fB = clamp(uB - iB, 0, 1);
+        const raw = [];
+        if (iA === iB) {
+          raw.push(sliceSingleCutSeg(segs[iA], fA, fB));
+        } else {
+          if (1 - fA > 1e-5) raw.push(sliceSingleCutSeg(segs[iA], fA, 1));
+          for (let k = iA + 1; k < iB; k++) {
+            raw.push(sliceSingleCutSeg(segs[k], 0, 1));
+          }
+          if (fB > 1e-5) raw.push(sliceSingleCutSeg(segs[iB], 0, fB));
+        }
+        const out = raw.filter((s) => Math.hypot(s.p3.x - s.p0.x, s.p3.y - s.p0.y) > 1e-4 || s.type === 'C');
+        for (let i = 0; i < out.length - 1; i++) {
+          out[i + 1].p0 = { ...out[i].p3 };
+        }
+        return out;
+      }
+
+      function segmentIntersectionInclusive(a, b, c, d) {
+        const rx = b.x - a.x, ry = b.y - a.y;
+        const sx = d.x - c.x, sy = d.y - c.y;
+        const denom = rx * sy - ry * sx;
+        if (Math.abs(denom) < 1e-9) return null;
+        const qpx = c.x - a.x, qpy = c.y - a.y;
+        const t = (qpx * sy - qpy * sx) / denom;
+        const u = (qpx * ry - qpy * rx) / denom;
+        if (t >= -1e-3 && t <= 1 + 1e-3 && u >= -1e-3 && u <= 1 + 1e-3) {
+          return { t: clamp(t, 0, 1), u: clamp(u, 0, 1) };
+        }
+        return null;
+      }
+
+      function evalSegParam(seg, t) {
+        if (seg.type === 'L') {
+          return { x: seg.p0.x + t * (seg.p3.x - seg.p0.x), y: seg.p0.y + t * (seg.p3.y - seg.p0.y) };
+        }
+        return bezierEval([seg.p0, seg.p1, seg.p2, seg.p3], t);
+      }
+
+      function getChainStartTangent(segs) {
+        for (const s of segs) {
+          if (s.type === 'L') {
+            const d = Math.hypot(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+            if (d > 1e-4) return normalizeVec(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+          } else {
+            const q = bezierEval([s.p0, s.p1, s.p2, s.p3], 0.08);
+            const dx = s.p1.x - s.p0.x, dy = s.p1.y - s.p0.y;
+            if (Math.hypot(dx, dy) > 1e-4) return normalizeVec(dx, dy);
+            if (Math.hypot(q.x - s.p0.x, q.y - s.p0.y) > 1e-4) return normalizeVec(q.x - s.p0.x, q.y - s.p0.y);
+            if (Math.hypot(s.p3.x - s.p0.x, s.p3.y - s.p0.y) > 1e-4) return normalizeVec(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+          }
+        }
+        return { x: 1, y: 0 };
+      }
+
+      function getChainEndTangent(segs) {
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const s = segs[i];
+          if (s.type === 'L') {
+            const d = Math.hypot(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+            if (d > 1e-4) return normalizeVec(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+          } else {
+            const q = bezierEval([s.p0, s.p1, s.p2, s.p3], 0.92);
+            const dx = s.p3.x - s.p2.x, dy = s.p3.y - s.p2.y;
+            if (Math.hypot(dx, dy) > 1e-4) return normalizeVec(dx, dy);
+            if (Math.hypot(s.p3.x - q.x, s.p3.y - q.y) > 1e-4) return normalizeVec(s.p3.x - q.x, s.p3.y - q.y);
+            if (Math.hypot(s.p3.x - s.p0.x, s.p3.y - s.p0.y) > 1e-4) return normalizeVec(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+          }
+        }
+        return { x: 1, y: 0 };
+      }
+
+      function splitComponentsByCutPath(segsInput) {
+        const segs = Array.isArray(segsInput)
+          ? segsInput
+          : (segsInput && segsInput.p0 ? [{ type: 'C', p0: segsInput.p0, p1: segsInput.p1, p2: segsInput.p2, p3: segsInput.p3 }] : []);
+        if (!segs.length || !state.vectorComponents.length) return { splitCount: 0, oddError: false };
+
+        const S = segs.length;
+        const cutSamples = segs.map((cSeg) => {
+          const nSteps = cSeg.type === 'L' ? 12 : 64;
+          const pts = [];
+          for (let k = 0; k <= nSteps; k++) pts.push(evalSegParam(cSeg, k / nSteps));
+          return { cSeg, nSteps, pts };
+        });
+
+        let totalArc = 0;
+        for (const cs of cutSamples) {
+          for (let k = 1; k < cs.pts.length; k++) {
+            totalArc += Math.hypot(cs.pts[k].x - cs.pts[k - 1].x, cs.pts[k].y - cs.pts[k - 1].y);
+          }
+        }
+        if (totalArc < 4) return { splitCount: 0, oddError: false };
+
+        let splitCount = 0;
+        let oddError = false;
+        const nextComponents = [];
+
+        for (const comp of state.vectorComponents) {
+          const canonicalRings = comp.rings.map((r) => {
+            let cmds = r.cmds.map((c) => ({ ...c }));
+            const poly = sampleRingToSvgPoly(cmds, 10);
+            const area = signedArea2D(poly);
+            if ((!r.isHole && area < 0) || (r.isHole && area > 0)) {
+              cmds = reverseClosedCmds(cmds);
+            }
+            return { ...r, cmds, _poly: sampleRingToSvgPoly(cmds, 10) };
+          });
+
+          const isPointInsideComp = (pt) => {
+            let w = 0;
+            for (const cr of canonicalRings) {
+              if (pointInPoly2D(pt, cr._poly)) {
+                w += cr.isHole ? -1 : 1;
+              }
+            }
+            return w > 0;
+          };
+
+          const rawHits = [];
+
+          canonicalRings.forEach((ring, rIdx) => {
+            const ringSegs = extractDirectedRingSegments(ring);
+            ringSegs.forEach((seg, sIdx) => {
+              const M_SEG = seg.type === 'L' ? 1 : 24;
+              const segPts = [];
+              for (let m = 0; m <= M_SEG; m++) segPts.push(evalSegParam(seg, m / M_SEG));
+
+              cutSamples.forEach((cs, cutIdx) => {
+                const { cSeg, nSteps, pts: cPts } = cs;
+                for (let k = 0; k < nSteps; k++) {
+                  const a = cPts[k], b = cPts[k + 1];
+                  const minAx = Math.min(a.x, b.x) - 0.5, maxAx = Math.max(a.x, b.x) + 0.5;
+                  const minAy = Math.min(a.y, b.y) - 0.5, maxAy = Math.max(a.y, b.y) + 0.5;
+
+                  for (let m = 0; m < M_SEG; m++) {
+                    const c = segPts[m], d = segPts[m + 1];
+                    if (Math.max(c.x, d.x) < minAx || Math.min(c.x, d.x) > maxAx ||
+                        Math.max(c.y, d.y) < minAy || Math.min(c.y, d.y) > maxAy) {
+                      continue;
+                    }
+                    const inter = segmentIntersectionInclusive(a, b, c, d);
+                    if (!inter) continue;
+
+                    let uBest = clamp((k + inter.t) / nSteps, 0, 1);
+                    let tBest = clamp((m + inter.u) / M_SEG, 0, 1);
+                    let du = 1.5 / nSteps;
+                    let dt = 1.5 / M_SEG;
+                    for (let refIt = 0; refIt < 6; refIt++) {
+                      const pB = evalSegParam(cSeg, uBest);
+                      let tLo = Math.max(0, tBest - dt), tHi = Math.min(1, tBest + dt);
+                      for (let g = 0; g < 6; g++) {
+                        const m1 = tLo + (tHi - tLo) / 3, m2 = tHi - (tHi - tLo) / 3;
+                        const d1 = Math.hypot(pB.x - evalSegParam(seg, m1).x, pB.y - evalSegParam(seg, m1).y);
+                        const d2 = Math.hypot(pB.x - evalSegParam(seg, m2).x, pB.y - evalSegParam(seg, m2).y);
+                        if (d1 < d2) tHi = m2; else tLo = m1;
+                      }
+                      tBest = (tLo + tHi) * 0.5;
+
+                      const pS = evalSegParam(seg, tBest);
+                      let uLo = Math.max(0, uBest - du), uHi = Math.min(1, uBest + du);
+                      for (let g = 0; g < 6; g++) {
+                        const m1 = uLo + (uHi - uLo) / 3, m2 = uHi - (uHi - uLo) / 3;
+                        const d1 = Math.hypot(evalSegParam(cSeg, m1).x - pS.x, evalSegParam(cSeg, m1).y - pS.y);
+                        const d2 = Math.hypot(evalSegParam(cSeg, m2).x - pS.x, evalSegParam(cSeg, m2).y - pS.y);
+                        if (d1 < d2) uHi = m2; else uLo = m1;
+                      }
+                      uBest = (uLo + uHi) * 0.5;
+                      du *= 0.45;
+                      dt *= 0.45;
+                    }
+
+                    const ptB = evalSegParam(cSeg, uBest);
+                    const ptS = evalSegParam(seg, tBest);
+                    if (Math.hypot(ptB.x - ptS.x, ptB.y - ptS.y) <= 0.6) {
+                      rawHits.push({
+                        ringIdx: rIdx,
+                        segIdx: sIdx,
+                        t: clamp(tBest, 1e-3, 1 - 1e-3),
+                        u: cutIdx + uBest,
+                        pt: { x: (ptB.x + ptS.x) * 0.5, y: (ptB.y + ptS.y) * 0.5 }
+                      });
+                    }
+                  }
+                }
+              });
+            });
+          });
+
+          // Añadir extremos inicial (u=0) y final (u=S) si tocan o quedan pegados al contorno
+          const tryAddEndpointHit = (endPt, uVal) => {
+            const alreadyNear = rawHits.some((h) => Math.abs(h.u - uVal) < 0.035 && Math.hypot(h.pt.x - endPt.x, h.pt.y - endPt.y) < 3.0);
+            if (alreadyNear) return;
+            let bestEnd = null, bestD = 2.8;
+            canonicalRings.forEach((ring, rIdx) => {
+              const ringSegs = extractDirectedRingSegments(ring);
+              ringSegs.forEach((seg, sIdx) => {
+                const cmd = seg.type === 'L'
+                  ? { type: 'L', x: seg.p3.x, y: seg.p3.y }
+                  : { type: 'C', x1: seg.p1.x, y1: seg.p1.y, x2: seg.p2.x, y2: seg.p2.y, x: seg.p3.x, y: seg.p3.y };
+                const res = closestPointOnSegment(cmd, seg.p0, endPt);
+                if (res.dist < bestD) {
+                  bestD = res.dist;
+                  bestEnd = { ringIdx: rIdx, segIdx: sIdx, t: clamp(res.t, 1e-3, 1 - 1e-3), u: uVal, pt: res.pt };
+                }
+              });
+            });
+            if (bestEnd) rawHits.push(bestEnd);
+          };
+
+          tryAddEndpointHit(segs[0].p0, 0);
+          tryAddEndpointHit(segs[S - 1].p3, S);
+
+          rawHits.sort((a, b) => a.u - b.u);
+
+          // Deduplicar intersecciones muy próximas
+          const allHits = [];
+          for (const h of rawHits) {
+            const dup = allHits.find((prev) =>
+              prev.ringIdx === h.ringIdx &&
+              (Math.hypot(prev.pt.x - h.pt.x, prev.pt.y - h.pt.y) < 1.2 || Math.abs(prev.u - h.u) < 0.015)
+            );
+            if (!dup) {
+              allHits.push(h);
+            } else if (h.u === 0 || h.u === S) {
+              Object.assign(dup, h);
+            }
+          }
+
+          if (allHits.length < 2) {
+            nextComponents.push(comp);
+            continue;
+          }
+
+          // Identificar puentes del trazo que cruzan el interior relleno del componente
+          const bridges = [];
+          for (let i = 0; i < allHits.length - 1; i++) {
+            const hA = allHits[i];
+            const hB = allHits[i + 1];
+            const subFwd = extractCutPathSubchain(segs, hA.u, hB.u);
+            if (!subFwd.length) continue;
+            let subLen = 0;
+            for (const s of subFwd) subLen += Math.hypot(s.p3.x - s.p0.x, s.p3.y - s.p0.y);
+            if (subLen < 1.5) continue;
+
+            const uMid = (hA.u + hB.u) * 0.5;
+            const ptMid = evalCutPathAtU(segs, uMid);
+            if (isPointInsideComp(ptMid)) {
+              bridges.push({ hA, hB, subFwd });
+            }
+          }
+
+          if (bridges.length === 0) {
+            if (allHits.length % 2 !== 0) oddError = true;
+            nextComponents.push(comp);
+            continue;
+          }
+
+          const usedHitSet = new Set();
+          for (const br of bridges) {
+            usedHitSet.add(br.hA);
+            usedHitSet.add(br.hB);
+          }
+          const usedHits = allHits.filter((h) => usedHitSet.has(h));
+          usedHits.forEach((h, id) => { h.hitId = id; });
+
+          const hitsByRingSeg = canonicalRings.map(() => new Map());
+          for (const h of usedHits) {
+            if (!hitsByRingSeg[h.ringIdx].has(h.segIdx)) hitsByRingSeg[h.ringIdx].set(h.segIdx, []);
+            hitsByRingSeg[h.ringIdx].get(h.segIdx).push(h);
+          }
+
+          const uncutOuters = [];
+          const uncutHoles = [];
+          const halfEdges = [];
+
+          canonicalRings.forEach((ring, rIdx) => {
+            if (hitsByRingSeg[rIdx].size === 0) {
+              if (ring.isHole) uncutHoles.push(ring);
+              else uncutOuters.push(ring);
+              return;
+            }
+
+            const ringSegs = extractDirectedRingSegments(ring);
+            const expanded = [];
+            ringSegs.forEach((seg, sIdx) => {
+              const tList = hitsByRingSeg[rIdx].get(sIdx) || [];
+              const pieces = splitSegmentAtParams(seg, tList);
+              for (const pc of pieces) expanded.push(pc);
+            });
+
+            const firstBoundaryIdx = expanded.findIndex((p) => p.endHitId !== null);
+            if (firstBoundaryIdx === -1) return;
+
+            const ordered = [
+              ...expanded.slice(firstBoundaryIdx + 1),
+              ...expanded.slice(0, firstBoundaryIdx + 1)
+            ];
+
+            let startHitId = expanded[firstBoundaryIdx].endHitId;
+            let curSegs = [];
+
+            for (const pc of ordered) {
+              curSegs.push(pc.seg);
+              if (pc.endHitId !== null) {
+                const endHitId = pc.endHitId;
+                curSegs[0].p0 = { ...usedHits[startHitId].pt };
+                curSegs[curSegs.length - 1].p3 = { ...usedHits[endHitId].pt };
+                halfEdges.push({
+                  id: halfEdges.length,
+                  from: startHitId,
+                  to: endHitId,
+                  segs: curSegs,
+                  twin: null,
+                  used: false,
+                  startDir: getChainStartTangent(curSegs),
+                  endDir: getChainEndTangent(curSegs)
+                });
+                startHitId = endHitId;
+                curSegs = [];
+              }
+            }
+          });
+
+          // Añadir cada puente interior (recto, L o Bézier) como par de semi-aristas opuestas
+          for (const br of bridges) {
+            const fwdSegs = br.subFwd.map((s) => (
+              s.type === 'L'
+                ? { type: 'L', p0: { ...s.p0 }, p3: { ...s.p3 } }
+                : { type: 'C', p0: { ...s.p0 }, p1: { ...s.p1 }, p2: { ...s.p2 }, p3: { ...s.p3 } }
+            ));
+            fwdSegs[0].p0 = { ...br.hA.pt };
+            fwdSegs[fwdSegs.length - 1].p3 = { ...br.hB.pt };
+
+            const bwdSegs = fwdSegs.slice().reverse().map((s) => reverseCutSeg(s));
+            bwdSegs[0].p0 = { ...br.hB.pt };
+            bwdSegs[bwdSegs.length - 1].p3 = { ...br.hA.pt };
+
+            const eFwd = {
+              id: halfEdges.length,
+              from: br.hA.hitId,
+              to: br.hB.hitId,
+              segs: fwdSegs,
+              twin: null,
+              used: false,
+              startDir: getChainStartTangent(fwdSegs),
+              endDir: getChainEndTangent(fwdSegs)
+            };
+            const eBwd = {
+              id: halfEdges.length + 1,
+              from: br.hB.hitId,
+              to: br.hA.hitId,
+              segs: bwdSegs,
+              twin: eFwd,
+              used: false,
+              startDir: getChainStartTangent(bwdSegs),
+              endDir: getChainEndTangent(bwdSegs)
+            };
+            eFwd.twin = eBwd;
+            halfEdges.push(eFwd, eBwd);
+          }
+
+          const outEdges = new Map();
+          for (const he of halfEdges) {
+            if (!outEdges.has(he.from)) outEdges.set(he.from, []);
+            outEdges.get(he.from).push(he);
+          }
+
+          // Extraer caras cerradas siguiendo siempre el giro más cerrado hacia la derecha (interior)
+          const tracedRings = [];
+          for (const eStart of halfEdges) {
+            if (eStart.used) continue;
+            const cycleEdges = [eStart];
+            eStart.used = true;
+            let currEdge = eStart;
+            let currV = eStart.to;
+            let closed = false;
+            let guard = 0;
+
+            while (guard++ < halfEdges.length + 4) {
+              const candidates = (outEdges.get(currV) || []).filter((e) => !e.used || e === eStart);
+              if (candidates.length === 0) break;
+              const nonTwin = candidates.filter((e) => e !== currEdge.twin);
+              const pool = nonTwin.length > 0 ? nonTwin : candidates;
+
+              const backAngle = Math.atan2(-currEdge.endDir.y, -currEdge.endDir.x);
+              let bestEdge = null;
+              let bestDiff = Infinity;
+              for (const cand of pool) {
+                const outAngle = Math.atan2(cand.startDir.y, cand.startDir.x);
+                let diff = ((backAngle - outAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                if (diff < 1e-6) diff = 2 * Math.PI;
+                if (diff < bestDiff) {
+                  bestDiff = diff;
+                  bestEdge = cand;
+                }
+              }
+
+              if (!bestEdge) break;
+              if (bestEdge === eStart) {
+                closed = true;
+                break;
+              }
+              if (bestEdge.used) break;
+              bestEdge.used = true;
+              cycleEdges.push(bestEdge);
+              currEdge = bestEdge;
+              currV = bestEdge.to;
+            }
+
+            if (!closed || cycleEdges.length < 2) continue;
+
+            const cycleSegs = [];
+            for (const edge of cycleEdges) {
+              for (const s of edge.segs) {
+                cycleSegs.push(s.type === 'L'
+                  ? { type: 'L', p0: { ...s.p0 }, p3: { ...s.p3 } }
+                  : { type: 'C', p0: { ...s.p0 }, p1: { ...s.p1 }, p2: { ...s.p2 }, p3: { ...s.p3 } });
+              }
+            }
+
+            for (let i = 0; i < cycleSegs.length; i++) {
+              const prev = cycleSegs[(i - 1 + cycleSegs.length) % cycleSegs.length];
+              const next = cycleSegs[i];
+              if (Math.hypot(prev.p3.x - next.p0.x, prev.p3.y - next.p0.y) > 1e-4) {
+                const mx = (prev.p3.x + next.p0.x) * 0.5;
+                const my = (prev.p3.y + next.p0.y) * 0.5;
+                prev.p3.x = mx; prev.p3.y = my;
+                next.p0.x = mx; next.p0.y = my;
+              }
+            }
+
+            const cmds = segsToClosedCmds(cycleSegs);
+            const poly = sampleRingToSvgPoly(cmds, 10);
+            const area = signedArea2D(poly);
+            if (Math.abs(area) < 4) continue;
+            const st = computeCmdStats(cmds);
+            tracedRings.push({
+              cmds,
+              boundsPts: st.boundsPts,
+              curves: st.curves,
+              lines: st.lines,
+              corners: 0,
+              isHole: area < 0,
+              _poly: poly
+            });
+          }
+
+          const newOuters = tracedRings.filter((r) => !r.isHole);
+          const newHoles = tracedRings.filter((r) => r.isHole);
+
+          for (const uo of uncutOuters) {
+            newOuters.push({ ...uo, isHole: false, _poly: uo._poly || sampleRingToSvgPoly(uo.cmds, 10) });
+          }
+          for (const uh of uncutHoles) {
+            newHoles.push({ ...uh, isHole: true, _poly: uh._poly || sampleRingToSvgPoly(uh.cmds, 10) });
+          }
+
+          if (newOuters.length === 0) {
+            nextComponents.push(comp);
+            continue;
+          }
+
+          splitCount++;
+          const built = newOuters.map((outerR) => ({
+            rings: [outerR],
+            _outerPoly: outerR._poly
+          }));
+
+          for (const h of newHoles) {
+            const testPt = h._poly[0];
+            let owner = built.find((b) => pointInPoly2D(testPt, b._outerPoly));
+            if (!owner) owner = built[0];
+            owner.rings.push(h);
+          }
+
+          for (const b of built) {
+            b.rings.forEach((r) => { delete r._poly; });
+            let cMinX = Infinity, cMinY = Infinity, cMaxX = -Infinity, cMaxY = -Infinity;
+            for (const r of b.rings) {
+              for (const p of r.boundsPts) {
+                if (!r.isHole) {
+                  if (p.x < cMinX) cMinX = p.x;
+                  if (p.y < cMinY) cMinY = p.y;
+                  if (p.x > cMaxX) cMaxX = p.x;
+                  if (p.y > cMaxY) cMaxY = p.y;
+                }
+              }
+            }
+            nextComponents.push({
+              rings: b.rings,
+              bbox: { x: cMinX, y: cMinY, w: cMaxX - cMinX, h: cMaxY - cMinY }
+            });
+          }
+        }
+
+        if (splitCount > 0) {
+          const heights = nextComponents.map((c) => c.bbox.h).sort((a, b) => a - b);
+          const lineTol = (heights[Math.floor(heights.length / 2)] || 24) * 0.55;
+          nextComponents.sort((a, b) => {
+            const cyA = a.bbox.y + a.bbox.h * 0.5;
+            const cyB = b.bbox.y + b.bbox.h * 0.5;
+            if (Math.abs(cyA - cyB) > lineTol) return cyA - cyB;
+            return a.bbox.x - b.bbox.x;
+          });
+          state.vectorComponents = nextComponents;
+          state.svgEditor.sel = null;
+        }
+        return { splitCount, oddError };
+      }
+
+      function applyActiveBezierCut() {
+        const bc = state.svgEditor.bezierCut;
+        if (!bc || !bc.ready || !bc.segs || !bc.segs.length) return;
+        pushSvgEditHistory();
+        const res = splitComponentsByCutPath(bc.segs);
+        if (res.splitCount > 0) {
+          clearBanner();
+          state.svgEditor.bezierCut = null;
+          state.svgEditor.bezierSnap = null;
+          state.svgEditor.selectedNodes = [];
+          refreshManualSvgMetrics(false);
+          buildSvgOutput();
+          renderStep3Canvases();
+          updateSvgEditorToolbarState();
+        } else {
+          state.svgEditor.history.pop();
+          setBanner('warning', 'El trazo de corte debe unir dos puntos del contorno cruzando la pieza para generar superficies cerradas independientes.');
+          updateSvgEditorToolbarState();
+          renderStep3Canvases();
+        }
+      }
+
+      function cancelActiveBezierCut() {
+        state.svgEditor.bezierCut = null;
+        state.svgEditor.bezierSnap = null;
+        state.svgEditor.dragMode = null;
+        clearBanner();
+        updateSvgEditorToolbarState();
+        renderStep3Canvases();
+      }
+
       function getEditorPointerCoords(e) {
         const canvas = dom.canvasRectOverlay;
         const rect = canvas.getBoundingClientRect();
@@ -5677,13 +6662,26 @@
         const fitScale = Math.min(1, stageW / Math.max(1, w), stageH / Math.max(1, h));
         const renderScale = Math.min(4, Math.max(1, zoom), 4096 / Math.max(1, w, h));
 
-        canvas.width = Math.max(1, Math.round(w * renderScale));
-        canvas.height = Math.max(1, Math.round(h * renderScale));
+        const prevLeftX = dom.leftPaneStage.scrollLeft;
+        const prevLeftY = dom.leftPaneStage.scrollTop;
+        const targetCanvasW = Math.max(1, Math.round(w * renderScale));
+        const targetCanvasH = Math.max(1, Math.round(h * renderScale));
+        if (canvas.width !== targetCanvasW) canvas.width = targetCanvasW;
+        if (canvas.height !== targetCanvasH) canvas.height = targetCanvasH;
 
         if (zoom > 1.02) {
           dom.leftPaneStage.classList.add('editor-zoomed');
-          canvas.style.width = `${Math.round(w * fitScale * zoom)}px`;
-          canvas.style.height = `${Math.round(h * fitScale * zoom)}px`;
+          const nextW = `${Math.round(w * fitScale * zoom)}px`;
+          const nextH = `${Math.round(h * fitScale * zoom)}px`;
+          if (canvas.style.width !== nextW) canvas.style.width = nextW;
+          if (canvas.style.height !== nextH) canvas.style.height = nextH;
+          if (dom.leftPaneStage.scrollLeft !== prevLeftX || dom.leftPaneStage.scrollTop !== prevLeftY) {
+            const prevSync = isSyncingStep3Scroll;
+            isSyncingStep3Scroll = true;
+            dom.leftPaneStage.scrollLeft = prevLeftX;
+            dom.leftPaneStage.scrollTop = prevLeftY;
+            Promise.resolve().then(() => { isSyncingStep3Scroll = prevSync; });
+          }
         } else {
           dom.leftPaneStage.classList.remove('editor-zoomed');
           canvas.style.width = '';
@@ -5754,7 +6752,7 @@
           }
 
           // Dibujar nodos en modo Editar nodos / + Nodo
-          if (state.svgEditor.tool !== 'splitCut') {
+          if (state.svgEditor.tool !== 'splitCut' && state.svgEditor.tool !== 'bezierCut') {
             ctx.globalAlpha = 1;
             const nodeR = Math.max(2.2, 4.2 * invZ);
             const handleR = Math.max(2.0, 3.6 * invZ);
@@ -5887,6 +6885,163 @@
           }
           ctx.restore();
         }
+
+        // Dibujar trazo del Lápiz (corte en L, recto o Bézier) y punto de ajuste al contorno
+        if (state.svgEditor.tool === 'bezierCut') {
+          const bc = state.svgEditor.bezierCut;
+          const snap = state.svgEditor.bezierSnap;
+
+          if (bc) {
+            ctx.save();
+            if (bc.ready && bc.segs && bc.segs.length > 0) {
+              // Halo blanco + trazo completo sólido
+              const drawSegsPath = () => {
+                ctx.beginPath();
+                ctx.moveTo(bc.segs[0].p0.x, bc.segs[0].p0.y);
+                for (const s of bc.segs) {
+                  if (s.type === 'L') ctx.lineTo(s.p3.x, s.p3.y);
+                  else ctx.bezierCurveTo(s.p1.x, s.p1.y, s.p2.x, s.p2.y, s.p3.x, s.p3.y);
+                }
+              };
+              drawSegsPath();
+              ctx.lineJoin = 'round';
+              ctx.lineCap = 'round';
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+              ctx.lineWidth = Math.max(2.6, 4.2 * invZ);
+              ctx.stroke();
+
+              drawSegsPath();
+              ctx.strokeStyle = '#ec4899';
+              ctx.lineWidth = Math.max(1.5, 2.5 * invZ);
+              ctx.stroke();
+
+              // Asas de control P1 y P2 de los segmentos curvos
+              const hR = Math.max(2.5, 4.2 * invZ);
+              for (const s of bc.segs) {
+                if (s.type !== 'C') continue;
+                ctx.strokeStyle = '#0ea5e9';
+                ctx.lineWidth = Math.max(0.9, 1.4 * invZ);
+                ctx.beginPath();
+                ctx.moveTo(s.p0.x, s.p0.y);
+                ctx.lineTo(s.p1.x, s.p1.y);
+                ctx.moveTo(s.p3.x, s.p3.y);
+                ctx.lineTo(s.p2.x, s.p2.y);
+                ctx.stroke();
+
+                for (const hp of [s.p1, s.p2]) {
+                  ctx.beginPath();
+                  ctx.arc(hp.x, hp.y, hR, 0, Math.PI * 2);
+                  ctx.fillStyle = '#0ea5e9';
+                  ctx.fill();
+                  ctx.strokeStyle = '#ffffff';
+                  ctx.lineWidth = Math.max(0.8, 1.2 * invZ);
+                  ctx.stroke();
+                }
+              }
+
+              // Vértices: extremos en círculo rosa, esquinas interiores en rombo/cuadrado ámbar
+              const verts = getCutPathVertices(bc);
+              const eR = Math.max(3.2, 5.0 * invZ);
+              const cR = Math.max(3.0, 4.6 * invZ);
+              verts.forEach((vp, vi) => {
+                const isEnd = vi === 0 || vi === verts.length - 1;
+                ctx.beginPath();
+                if (isEnd) {
+                  ctx.arc(vp.x, vp.y, eR, 0, Math.PI * 2);
+                  ctx.fillStyle = '#ec4899';
+                } else {
+                  ctx.rect(vp.x - cR, vp.y - cR, cR * 2, cR * 2);
+                  ctx.fillStyle = '#f59e0b';
+                }
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = Math.max(1.0, 1.5 * invZ);
+                ctx.stroke();
+              });
+            } else if (bc.waitingNext) {
+              const segs = bc.segs || [];
+              if (segs.length > 0) {
+                ctx.beginPath();
+                ctx.moveTo(segs[0].p0.x, segs[0].p0.y);
+                for (const s of segs) {
+                  if (s.type === 'L') ctx.lineTo(s.p3.x, s.p3.y);
+                  else ctx.bezierCurveTo(s.p1.x, s.p1.y, s.p2.x, s.p2.y, s.p3.x, s.p3.y);
+                }
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = Math.max(2.6, 4.2 * invZ);
+                ctx.stroke();
+                ctx.strokeStyle = '#ec4899';
+                ctx.lineWidth = Math.max(1.5, 2.5 * invZ);
+                ctx.stroke();
+              }
+
+              const lastPt = getCutPathLastPoint(bc);
+              const target = bc.previewEnd || lastPt;
+              if (lastPt && target) {
+                ctx.setLineDash([Math.max(4, 6 * invZ), Math.max(3, 4 * invZ)]);
+                ctx.strokeStyle = '#ec4899';
+                ctx.lineWidth = Math.max(1.3, 2.2 * invZ);
+                ctx.beginPath();
+                ctx.moveTo(lastPt.x, lastPt.y);
+                ctx.lineTo(target.x, target.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
+
+              const anchorPts = segs.length > 0 ? [segs[0].p0, ...segs.map((s) => s.p3)] : (bc.startPt ? [bc.startPt] : []);
+              const cR = Math.max(3.0, 4.6 * invZ);
+              anchorPts.forEach((ap, ai) => {
+                ctx.beginPath();
+                if (ai === 0) {
+                  ctx.arc(ap.x, ap.y, Math.max(3.2, 5.0 * invZ), 0, Math.PI * 2);
+                  ctx.fillStyle = '#ec4899';
+                } else {
+                  ctx.rect(ap.x - cR, ap.y - cR, cR * 2, cR * 2);
+                  ctx.fillStyle = '#f59e0b';
+                }
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = Math.max(1.0, 1.5 * invZ);
+                ctx.stroke();
+              });
+            } else if (bc.strokePts && bc.strokePts.length > 0) {
+              ctx.strokeStyle = '#ec4899';
+              ctx.lineWidth = Math.max(1.5, 2.5 * invZ);
+              ctx.lineJoin = 'round';
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(bc.strokePts[0].x, bc.strokePts[0].y);
+              for (let i = 1; i < bc.strokePts.length; i++) {
+                ctx.lineTo(bc.strokePts[i].x, bc.strokePts[i].y);
+              }
+              if (bc.previewEnd) ctx.lineTo(bc.previewEnd.x, bc.previewEnd.y);
+              ctx.stroke();
+
+              const pStart = bc.startPt || bc.strokePts[0];
+              ctx.beginPath();
+              ctx.arc(pStart.x, pStart.y, Math.max(3.0, 4.6 * invZ), 0, Math.PI * 2);
+              ctx.fillStyle = '#ec4899';
+              ctx.fill();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = Math.max(0.9, 1.3 * invZ);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          if (snap && snap.pt) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(snap.pt.x, snap.pt.y, Math.max(3.6, 5.6 * invZ), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+            ctx.fill();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = Math.max(1.2, 1.8 * invZ);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
       }
 
       // Eventos del editor visual SVG en canvasRectOverlay
@@ -5898,6 +7053,128 @@
         if (state.svgEditor.tool === 'splitCut') {
           state.svgEditor.dragMode = 'cut';
           state.svgEditor.cutLine = { a: pt, b: pt };
+          renderStep3Canvases();
+          return;
+        }
+
+        if (state.svgEditor.tool === 'bezierCut') {
+          const canvas = dom.canvasRectOverlay;
+          const rect = canvas.getBoundingClientRect();
+          const displayScale = rect.width / Math.max(1, state.rectWidth);
+          const tol = 10 / Math.max(0.35, displayScale);
+          const bc = state.svgEditor.bezierCut;
+
+          if (bc && bc.ready && bc.segs && bc.segs.length > 0) {
+            for (let sIdx = 0; sIdx < bc.segs.length; sIdx++) {
+              const s = bc.segs[sIdx];
+              if (s.type !== 'C') continue;
+              if (Math.hypot(pt.x - s.p1.x, pt.y - s.p1.y) <= tol) {
+                state.svgEditor.dragMode = 'bezierHandle';
+                bc.dragSegIdx = sIdx;
+                bc.dragHandle = 'p1';
+                bc.activeSegIdx = sIdx;
+                return;
+              }
+              if (Math.hypot(pt.x - s.p2.x, pt.y - s.p2.y) <= tol) {
+                state.svgEditor.dragMode = 'bezierHandle';
+                bc.dragSegIdx = sIdx;
+                bc.dragHandle = 'p2';
+                bc.activeSegIdx = sIdx;
+                return;
+              }
+            }
+
+            const verts = getCutPathVertices(bc);
+            for (let vIdx = 0; vIdx < verts.length; vIdx++) {
+              if (Math.hypot(pt.x - verts[vIdx].x, pt.y - verts[vIdx].y) <= tol) {
+                state.svgEditor.dragMode = 'bezierVertex';
+                bc.dragNodeIdx = vIdx;
+                bc.activeSegIdx = Math.min(bc.segs.length - 1, vIdx);
+                return;
+              }
+            }
+
+            let bestSegHit = null, bestSegDist = tol;
+            for (let sIdx = 0; sIdx < bc.segs.length; sIdx++) {
+              const s = bc.segs[sIdx];
+              const cmd = s.type === 'L'
+                ? { type: 'L', x: s.p3.x, y: s.p3.y }
+                : { type: 'C', x1: s.p1.x, y1: s.p1.y, x2: s.p2.x, y2: s.p2.y, x: s.p3.x, y: s.p3.y };
+              const bodyHit = closestPointOnSegment(cmd, s.p0, pt);
+              if (bodyHit.dist <= bestSegDist) {
+                bestSegDist = bodyHit.dist;
+                bestSegHit = { sIdx, t: bodyHit.t, pt: bodyHit.pt };
+              }
+            }
+            if (bestSegHit) {
+              bc.activeSegIdx = bestSegHit.sIdx;
+              if (e.shiftKey) {
+                // Shift + clic sobre el trazo inserta esquina L en ese punto exacto
+                const s = bc.segs[bestSegHit.sIdx];
+                let leftSeg, rightSeg;
+                if (s.type === 'L') {
+                  leftSeg = { type: 'L', p0: { ...s.p0 }, p3: { ...bestSegHit.pt } };
+                  rightSeg = { type: 'L', p0: { ...bestSegHit.pt }, p3: { ...s.p3 } };
+                } else {
+                  const subA = splitCubicSubsegment([s.p0, s.p1, s.p2, s.p3], 0, bestSegHit.t);
+                  const subB = splitCubicSubsegment([s.p0, s.p1, s.p2, s.p3], bestSegHit.t, 1);
+                  leftSeg = { type: 'C', p0: subA.p0, p1: subA.p1, p2: subA.p2, p3: subA.p3 };
+                  rightSeg = { type: 'C', p0: { ...subA.p3 }, p1: subB.p1, p2: subB.p2, p3: subB.p3 };
+                }
+                bc.segs.splice(bestSegHit.sIdx, 1, leftSeg, rightSeg);
+                state.svgEditor.dragMode = 'bezierVertex';
+                bc.dragNodeIdx = bestSegHit.sIdx + 1;
+                updateSvgEditorToolbarState();
+                renderStep3Canvases();
+                return;
+              }
+              state.svgEditor.dragMode = 'bezierBody';
+              bc.dragSegIdx = bestSegHit.sIdx;
+              state.svgEditor.lastDragPt = pt;
+              state.svgEditor.bezierBodyT = bestSegHit.t;
+              return;
+            }
+          }
+
+          if (bc && bc.waitingNext) {
+            const lastPt = getCutPathLastPoint(bc);
+            const rawPt = e.shiftKey ? snapOrthoToAnchor(lastPt, pt) : pt;
+            const snap = snapToContour(rawPt, 16);
+            const nextPt = snap ? snap.pt : rawPt;
+            if (Math.hypot(nextPt.x - lastPt.x, nextPt.y - lastPt.y) >= 4) {
+              bc.segs.push({ type: 'L', p0: { ...lastPt }, p3: { ...nextPt } });
+              bc.activeSegIdx = bc.segs.length - 1;
+              if (snap) {
+                bc.ready = true;
+                bc.waitingNext = false;
+                bc.previewEnd = null;
+                state.svgEditor.bezierSnap = null;
+                state.svgEditor.dragMode = null;
+              } else {
+                bc.waitingNext = true;
+                bc.previewEnd = nextPt;
+              }
+              updateSvgEditorToolbarState();
+              renderStep3Canvases();
+            }
+            return;
+          }
+
+          const snap = snapToContour(pt, 16);
+          const startPt = snap ? snap.pt : pt;
+          state.svgEditor.bezierSnap = snap;
+          state.svgEditor.bezierCut = {
+            segs: [],
+            startPt,
+            ready: false,
+            waitingNext: false,
+            strokePts: [startPt],
+            previewEnd: startPt,
+            activeSegIdx: 0
+          };
+          state.svgEditor.dragMode = 'bezierDraw';
+          state.svgEditor.dragStartPt = startPt;
+          updateSvgEditorToolbarState();
           renderStep3Canvases();
           return;
         }
@@ -5972,6 +7249,105 @@
 
         if (state.svgEditor.dragMode === 'cut' && state.svgEditor.cutLine) {
           state.svgEditor.cutLine.b = pt;
+          renderStep3Canvases();
+          return;
+        }
+
+        if (state.svgEditor.tool === 'bezierCut') {
+          const bc = state.svgEditor.bezierCut;
+          if (state.svgEditor.dragMode === 'bezierDraw' && bc) {
+            const rawPt = e.shiftKey ? snapOrthoToAnchor(bc.startPt, pt) : pt;
+            const snap = snapToContour(rawPt, 16);
+            state.svgEditor.bezierSnap = snap;
+            const last = bc.strokePts[bc.strokePts.length - 1];
+            if (!last || Math.hypot(rawPt.x - last.x, rawPt.y - last.y) >= 2) {
+              bc.strokePts.push(rawPt);
+            }
+            bc.previewEnd = snap ? snap.pt : rawPt;
+            renderStep3Canvases();
+            return;
+          }
+          if (state.svgEditor.dragMode === 'bezierHandle' && bc && bc.segs) {
+            const s = bc.segs[bc.dragSegIdx];
+            if (s && s.type === 'C') {
+              s[bc.dragHandle] = { x: pt.x, y: pt.y };
+              renderStep3Canvases();
+            }
+            return;
+          }
+          if (state.svgEditor.dragMode === 'bezierVertex' && bc && bc.segs && bc.segs.length > 0) {
+            const vIdx = bc.dragNodeIdx;
+            const S = bc.segs.length;
+            const isEnd = vIdx === 0 || vIdx === S;
+            let nextPt = pt;
+            if (isEnd) {
+              const anchor = vIdx === 0 ? bc.segs[0].p3 : bc.segs[S - 1].p0;
+              const rawPt = e.shiftKey ? snapOrthoToAnchor(anchor, pt) : pt;
+              const snap = snapToContour(rawPt, 16);
+              state.svgEditor.bezierSnap = snap;
+              nextPt = snap ? snap.pt : rawPt;
+            } else {
+              state.svgEditor.bezierSnap = null;
+              if (e.shiftKey) {
+                nextPt = snapOrthoToAnchor(bc.segs[vIdx - 1].p0, pt);
+              }
+            }
+
+            if (vIdx > 0) {
+              const prevSeg = bc.segs[vIdx - 1];
+              if (prevSeg.type === 'C') {
+                prevSeg.p2 = {
+                  x: prevSeg.p2.x + (nextPt.x - prevSeg.p3.x) * 0.5,
+                  y: prevSeg.p2.y + (nextPt.y - prevSeg.p3.y) * 0.5
+                };
+              }
+              prevSeg.p3 = { x: nextPt.x, y: nextPt.y };
+            }
+            if (vIdx < S) {
+              const nextSeg = bc.segs[vIdx];
+              if (nextSeg.type === 'C') {
+                nextSeg.p1 = {
+                  x: nextSeg.p1.x + (nextPt.x - nextSeg.p0.x) * 0.5,
+                  y: nextSeg.p1.y + (nextPt.y - nextSeg.p0.y) * 0.5
+                };
+              }
+              nextSeg.p0 = { x: nextPt.x, y: nextPt.y };
+            }
+            renderStep3Canvases();
+            return;
+          }
+          if (state.svgEditor.dragMode === 'bezierBody' && bc && bc.segs) {
+            const s = bc.segs[bc.dragSegIdx];
+            if (s) {
+              if (s.type === 'L') {
+                s.type = 'C';
+                s.p1 = { x: s.p0.x + (s.p3.x - s.p0.x) / 3, y: s.p0.y + (s.p3.y - s.p0.y) / 3 };
+                s.p2 = { x: s.p0.x + (s.p3.x - s.p0.x) * (2 / 3), y: s.p0.y + (s.p3.y - s.p0.y) * (2 / 3) };
+              }
+              const lastPt = state.svgEditor.lastDragPt || pt;
+              const dx = pt.x - lastPt.x;
+              const dy = pt.y - lastPt.y;
+              state.svgEditor.lastDragPt = pt;
+              const t = clamp(state.svgEditor.bezierBodyT || 0.5, 0.15, 0.85);
+              const w1 = (1 - t) * 1.45;
+              const w2 = t * 1.45;
+              s.p1 = { x: s.p1.x + dx * w1, y: s.p1.y + dy * w1 };
+              s.p2 = { x: s.p2.x + dx * w2, y: s.p2.y + dy * w2 };
+              renderStep3Canvases();
+            }
+            return;
+          }
+
+          // Hover en modo Lápiz de corte
+          if (bc && bc.waitingNext) {
+            const lastPt = getCutPathLastPoint(bc);
+            const rawPt = e.shiftKey ? snapOrthoToAnchor(lastPt, pt) : pt;
+            const snap = snapToContour(rawPt, 15);
+            state.svgEditor.bezierSnap = snap;
+            bc.previewEnd = snap ? snap.pt : rawPt;
+          } else {
+            state.svgEditor.bezierSnap = snapToContour(pt, 15);
+          }
           renderStep3Canvases();
           return;
         }
@@ -6066,6 +7442,58 @@
           return;
         }
 
+        if (state.svgEditor.dragMode === 'bezierDraw' && state.svgEditor.bezierCut) {
+          const bc = state.svgEditor.bezierCut;
+          state.svgEditor.dragMode = null;
+          const ptr = ptFromPointer(e);
+          const rawEnd = e.shiftKey ? snapOrthoToAnchor(bc.startPt, ptr) : ptr;
+          const snap = snapToContour(rawEnd, 16);
+          const endPt = snap ? snap.pt : rawEnd;
+          let strokeLen = 0;
+          if (bc.strokePts && bc.strokePts.length > 1) {
+            for (let i = 1; i < bc.strokePts.length; i++) {
+              strokeLen += Math.hypot(bc.strokePts[i].x - bc.strokePts[i - 1].x, bc.strokePts[i].y - bc.strokePts[i - 1].y);
+            }
+          }
+          const chordLen = Math.hypot(endPt.x - bc.startPt.x, endPt.y - bc.startPt.y);
+
+          if (Math.max(strokeLen, chordLen) < 5) {
+            bc.waitingNext = true;
+            bc.strokePts = null;
+            bc.previewEnd = endPt;
+            updateSvgEditorToolbarState();
+            renderStep3Canvases();
+          } else if (chordLen >= 4) {
+            const rect = dom.canvasRectOverlay.getBoundingClientRect();
+            const displayScale = rect.width / Math.max(1, state.rectWidth);
+            const fittedSegs = fitStrokeToCutSegments(bc.strokePts, bc.startPt, endPt, displayScale);
+            state.svgEditor.bezierCut = {
+              segs: fittedSegs,
+              startPt: bc.startPt,
+              ready: true,
+              waitingNext: false,
+              strokePts: null,
+              previewEnd: null,
+              activeSegIdx: 0
+            };
+            state.svgEditor.bezierSnap = null;
+            updateSvgEditorToolbarState();
+            renderStep3Canvases();
+          } else {
+            state.svgEditor.bezierCut = null;
+            updateSvgEditorToolbarState();
+            renderStep3Canvases();
+          }
+          return;
+        }
+
+        if (state.svgEditor.dragMode && state.svgEditor.dragMode.startsWith('bezier')) {
+          state.svgEditor.dragMode = null;
+          state.svgEditor.bezierSnap = null;
+          renderStep3Canvases();
+          return;
+        }
+
         if (state.svgEditor.dragMode === 'marquee') {
           const box = state.svgEditor.selectionBox;
           state.svgEditor.selectionBox = null;
@@ -6116,9 +7544,28 @@
         }
       });
 
-      // Doble clic sobre nodo: eliminar nodo · Doble clic sobre borde/tramo: añadir nodo
+      function ptFromPointer(e) {
+        return getEditorPointerCoords(e);
+      }
+
+      // Doble clic sobre nodo: eliminar nodo · Doble clic sobre borde/tramo: añadir nodo · Doble clic en Lápiz: finalizar/aplicar corte
       dom.canvasRectOverlay.addEventListener('dblclick', (e) => {
         if (!state.vectorComponents.length || state.svgEditor.tool === 'splitCut') return;
+        if (state.svgEditor.tool === 'bezierCut') {
+          const bc = state.svgEditor.bezierCut;
+          if (!bc) return;
+          if (bc.waitingNext && bc.segs && bc.segs.length >= 1) {
+            bc.ready = true;
+            bc.waitingNext = false;
+            bc.previewEnd = null;
+            state.svgEditor.bezierSnap = null;
+            updateSvgEditorToolbarState();
+            applyActiveBezierCut();
+          } else if (bc.ready) {
+            applyActiveBezierCut();
+          }
+          return;
+        }
         const pt = getEditorPointerCoords(e);
         const hit = hitTestSvgEditor(pt, true);
         if (!hit) return;
@@ -6130,10 +7577,16 @@
       });
 
       dom.canvasRectOverlay.addEventListener('pointerleave', () => {
+        let changed = false;
         if (state.svgEditor.hoverTarget) {
           state.svgEditor.hoverTarget = null;
-          renderStep3Canvases();
+          changed = true;
         }
+        if (state.svgEditor.bezierSnap && !state.svgEditor.dragMode) {
+          state.svgEditor.bezierSnap = null;
+          changed = true;
+        }
+        if (changed) renderStep3Canvases();
       });
 
       dom.svgToolBtns.forEach((btn) => {
@@ -6141,11 +7594,19 @@
           state.svgEditor.tool = btn.dataset.svgtool;
           state.svgEditor.hoverTarget = null;
           state.svgEditor.cutLine = null;
+          if (state.svgEditor.tool !== 'bezierCut') {
+            state.svgEditor.bezierCut = null;
+            state.svgEditor.bezierSnap = null;
+          }
           dom.canvasRectOverlay.style.cursor = state.svgEditor.tool === 'select' ? 'default' : 'crosshair';
           updateSvgEditorToolbarState();
           renderStep3Canvases();
         });
       });
+
+      if (dom.btnAddBezierCorner) dom.btnAddBezierCorner.addEventListener('click', addBezierCutCorner);
+      dom.btnApplyBezierCut.addEventListener('click', applyActiveBezierCut);
+      dom.btnCancelBezierCut.addEventListener('click', cancelActiveBezierCut);
 
       dom.btnMakeLine.addEventListener('click', makeSelectedSegmentStraight);
       dom.btnMakeCurve.addEventListener('click', makeSelectedSegmentCurve);
